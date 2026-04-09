@@ -48,7 +48,7 @@
 
         <!-- Register triggers modal -->
         <li class="nav-item">
-          <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#registerModal">Register</a>
+          <a class="nav-link" href="${pageContext.request.contextPath}/user-register" data-bs-toggle="modal" data-bs-target="#registerModal">Register</a>
         </li>
       </ul>
     </div>
@@ -163,6 +163,10 @@
 
 
 <!-- Register Modal -->
+ <!-- Navbar link -->
+<li class="nav-item">
+  <a class="nav-link" href="${pageContext.request.contextPath}/user-register" data-bs-toggle="modal" data-bs-target="#registerModal">Register</a>
+</li>
 <div class="modal fade" id="registerModal" tabindex="-1" aria-labelledby="registerModalLabel" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">

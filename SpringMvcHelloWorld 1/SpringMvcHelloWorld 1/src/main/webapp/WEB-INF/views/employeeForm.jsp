@@ -7,34 +7,190 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Employee Registration</title>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
+        <!-- Inline CSS -->
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .card {
+            background: #fff;
+            padding: 25px 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            width: 350px;
+        }
+
+        h1, h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        label {
+            font-weight: 600;
+            margin-top: 10px;
+            display: block;
+        }
+
+        input {
+            width: 100%;
+            padding: 8px;
+            margin-top: 4px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            transition: 0.2s;
+        }
+
+        input:focus {
+            border-color: #1976d2;
+            outline: none;
+        }
+
+        button {
+            margin-top: 18px;
+            width: 100%;
+            padding: 10px;
+            background: #1976d2;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #1565c0;
+        }
+
+        .error-message {
+            color: #d32f2f;
+            font-size: 0.8em;
+            display: none;
+        }
+
+        .input-error {
+            border-color: #d32f2f !important;
+        }
+
+        .success-banner {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 12px;
+            display: none;
+            text-align: center;
+        }
+
+        .error-banner {
+            background-color: #ffebee;
+            color: #d32f2f;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 12px;
+            display: none;
+            text-align: center;
+        }
+    </style>
 </head>
 <body>
     <div class="card">
         <h1>Employee Registration</h1>
-        <form action="${pageContext.request.contextPath}/register" method="post">
-            
+
+        <div id="successBanner" class="success-banner"></div>
+        <div id="errorBanner" class="error-banner"></div>
+
+        <form id="registrationForm">
             <label for="name">Name</label>
-            <input type="text" id="name" name="name" required>
+            <input type="text" id="name" name="name">
+            <div class="error-message" id="name-error"></div>
 
             <label for="email">Email</label>
-            <input type="email" id="email" name="email" required>
+            <input type="email" id="email" name="email">
+            <div class="error-message" id="email-error"></div>
 
             <label for="contactNumber">Contact Number</label>
-            <input type="tel" id="contactNumber" name="contactNumber" required>
+            <input type="tel" id="contactNumber" name="contactNumber">
+            <div class="error-message" id="contactNumber-error"></div>
 
             <label for="position">Position</label>
-            <input type="text" id="position" name="position" required>
-
-            
-            <label for="age">Age</label>
-            <input type="number" id="age" name="age" required>
-
-            
-            <label for="address">Address</label>
-            <input type="text" id="address" name="address" required>
+            <input type="text" id="position" name="position">
+            <div class="error-message" id="position-error"></div>
 
             <button type="submit">Submit</button>
         </form>
     </div>
+
+    <script>
+        document.getElementById('registrationForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            // Clear previous errors
+            document.querySelectorAll('.error-message').forEach(el => {
+                el.style.display = 'none';
+                el.textContent = '';
+            });
+            document.querySelectorAll('.input-error').forEach(el => {
+                el.classList.remove('input-error');
+            });
+            document.getElementById('successBanner').style.display = 'none';
+            document.getElementById('errorBanner').style.display = 'none';
+
+            // Build JSON from form fields
+            const data = {
+                name: document.getElementById('name').value,
+                email: document.getElementById('email').value,
+                contactNumber: document.getElementById('contactNumber').value,
+                position: document.getElementById('position').value
+            };
+
+            // Send JSON to the API endpoint
+            fetch('${pageContext.request.contextPath}/api/register', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.status === 'success') {
+                    // Redirect to summary page with data in query params
+                    window.location.href = '${pageContext.request.contextPath}/register/summary'
+                        + '?name=' + encodeURIComponent(result.employee.name)
+                        + '&email=' + encodeURIComponent(result.employee.email)
+                        + '&contactNumber=' + encodeURIComponent(result.employee.contactNumber)
+                        + '&position=' + encodeURIComponent(result.employee.position);
+                } else if (result.status === 'error') {
+                    // Show validation errors from the server
+                    const errorBanner = document.getElementById('errorBanner');
+                    errorBanner.textContent = 'Please fix the errors below.';
+                    errorBanner.style.display = 'block';
+
+                    for (const [field, message] of Object.entries(result.errors)) {
+                        const errorDiv = document.getElementById(field + '-error');
+                        const inputEl = document.getElementById(field);
+                        if (errorDiv) {
+                            errorDiv.textContent = message;
+                            errorDiv.style.display = 'block';
+                        }
+                        if (inputEl) {
+                            inputEl.classList.add('input-error');
+                        }
+                    }
+                }
+            })
+            .catch(err => {
+                const errorBanner = document.getElementById('errorBanner');
+                errorBanner.textContent = 'An unexpected error occurred. Please try again.';
+                errorBanner.style.display = 'block';
+            });
+        });
+    </script>
 </body>
 </html>
