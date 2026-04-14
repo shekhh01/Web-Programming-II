@@ -1,7 +1,9 @@
 package com.example.service;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -9,15 +11,11 @@ import org.springframework.stereotype.Service;
 
 import com.example.dao.UserDAO;
 import com.example.dto.UserDTO;
-import com.example.model.User;
 
 /**
- * Service layer for User.
- *
- * Responsibilities:
- * 1. Business logic
- * 2. Convert User ↔ UserDTO
- * 3. Interact with DAO
+ * Handles user registration and authentication.
+ * Passwords are hashed with SHA-256 before storage.
+ * See AUTHENTICATION_DOCUMENTATION.md for full details.
  */
 @Service
 public class UserService {
@@ -26,113 +24,53 @@ public class UserService {
 
     private final UserDAO userDAO;
 
-    /**
-     * Constructor Injection
-     */
     public UserService(UserDAO userDAO) {
         this.userDAO = userDAO;
     }
 
     /**
-     * REGISTER user
+     * Register a new user. Returns true on success, false if username already exists.
      */
-    public User registerUser(String fullName, String email, String username, String password) {
-
-        logger.info("Registering new user: fullName={}, email={}, username={}", fullName, email, username);
-
-        // Convert to DTO
-        UserDTO dto = new UserDTO(fullName, username, email, password);
-
-        // Save to DB
-        UserDTO saved = userDAO.save(dto);
-
-        logger.info("User registered successfully with id: {}", saved.getId());
-
-        return toUser(saved);
-    }
-
-    /**
-     * GET all users
-     */
-    public List<User> getAllUsers() {
-
-        List<UserDTO> dtos = userDAO.findAll();
-        logger.info("Retrieved {} users from database", dtos.size());
-
-        List<User> users = new ArrayList<>();
-        for (UserDTO dto : dtos) {
-            users.add(toUser(dto));
+    public boolean registerUser(String username, String password, String email) {
+        if (userDAO.findByUsername(username) != null) {
+            logger.warn("Registration failed — username '{}' already exists", username);
+            return false;
         }
 
-        return users;
+        String hashedPassword = hashPassword(password);
+        UserDTO user = new UserDTO(username, hashedPassword, email);
+        userDAO.save(user);
+        logger.info("User '{}' registered successfully", username);
+        return true;
     }
 
     /**
-     * GET user by ID
+     * Authenticate a user. Returns true if credentials are valid.
      */
-    public User getUserById(Long id) {
-
-        UserDTO dto = userDAO.findById(id);
-
-        if (dto == null) {
-            logger.info("User not found with id: {}", id);
-            return null;
+    public boolean authenticate(String username, String password) {
+        UserDTO user = userDAO.findByUsername(username);
+        if (user == null) {
+            logger.warn("Login failed — user '{}' not found", username);
+            return false;
         }
 
-        return toUser(dto);
-    }
-
-    /**
-     * UPDATE user
-     */
-    public User updateUser(Long id, User updated) {
-
-        UserDTO dto = new UserDTO(
-                updated.getId(),
-                updated.getFullName(),
-                updated.getUsername(),
-                updated.getEmail(),
-                updated.getPassword()
-        );
-
-        UserDTO result = userDAO.update(id, dto);
-
-        if (result == null) {
-            logger.info("Cannot update - user not found with id: {}", id);
-            return null;
+        String hashedPassword = hashPassword(password);
+        if (hashedPassword.equals(user.getPassword())) {
+            logger.info("Login successful for user '{}'", username);
+            return true;
         }
 
-        return toUser(result);
+        logger.warn("Login failed — incorrect password for user '{}'", username);
+        return false;
     }
 
-    /**
-     * DELETE user
-     */
-    public boolean deleteUser(Long id) {
-
-        boolean deleted = userDAO.delete(id);
-
-        if (!deleted) {
-            logger.info("Cannot delete - user not found with id: {}", id);
+    private String hashPassword(String password) {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            byte[] hash = digest.digest(password.getBytes(StandardCharsets.UTF_8));
+            return HexFormat.of().formatHex(hash);
+        } catch (NoSuchAlgorithmException e) {
+            throw new RuntimeException("SHA-256 algorithm not available", e);
         }
-
-        return deleted;
-    }
-
-    /**
-     * Convert DTO → Model
-     */
-    private User toUser(UserDTO dto) {
-
-        User user = new User(
-                dto.getFullName(),
-                dto.getUsername(),
-                dto.getEmail(),
-                dto.getPassword()
-        );
-
-        user.setId(dto.getId());
-
-        return user;
     }
 }

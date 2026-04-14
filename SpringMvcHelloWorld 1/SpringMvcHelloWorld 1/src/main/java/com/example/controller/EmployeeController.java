@@ -155,6 +155,8 @@ public class EmployeeController {
             logger.error("Database error while creating employee: {}", e.getMessage(), e);
             Map<String, Object> response = new HashMap<>();
             response.put("status", "error");
+
+            
             response.put("message", "Failed to register employee. Database error.");
             return ResponseEntity.status(500).body(response);  // Return 500 Internal Server Error
         }

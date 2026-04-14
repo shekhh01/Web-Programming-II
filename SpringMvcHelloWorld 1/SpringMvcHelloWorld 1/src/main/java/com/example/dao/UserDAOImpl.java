@@ -21,13 +21,12 @@ public class UserDAOImpl implements UserDAO {
 
     private final JdbcTemplate jdbcTemplate;
 
-    // Fixed RowMapper: id, fullName, username, email, password
+    // Convert database row into UserDTO object
     private final RowMapper<UserDTO> rowMapper = (rs, rowNum) -> new UserDTO(
             rs.getLong("id"),
-            rs.getString("full_name"),
             rs.getString("username"),
-            rs.getString("email"),
-            rs.getString("password")
+            rs.getString("password"),
+            rs.getString("email")
     );
 
     public UserDAOImpl(JdbcTemplate jdbcTemplate) {
@@ -35,112 +34,82 @@ public class UserDAOImpl implements UserDAO {
         initTable();
     }
 
+    // Create fresh table (removes old FULL_NAME error)
     private void initTable() {
         try {
+            // Delete old table if exists
+            jdbcTemplate.execute("DROP TABLE IF EXISTS users");
+
+            // Create new clean table
             jdbcTemplate.execute(
-                    "CREATE TABLE IF NOT EXISTS users (" +
+                    "CREATE TABLE users (" +
                             "id BIGINT AUTO_INCREMENT PRIMARY KEY, " +
-                            "full_name VARCHAR(255) NOT NULL, " +
-                            "email VARCHAR(255) NOT NULL, " +
-                            "username VARCHAR(255) NOT NULL, " +
-                            "password VARCHAR(255) NOT NULL" +
+                            "username VARCHAR(255) NOT NULL UNIQUE, " +
+                            "password VARCHAR(255) NOT NULL, " +
+                            "email VARCHAR(255) NOT NULL" +
                             ")"
             );
-            logger.info("User table initialized successfully");
+
+            logger.info("Users table created successfully.");
+
         } catch (Exception e) {
-            logger.error("Failed to initialize user table: {}", e.getMessage(), e);
+            logger.error("Error creating users table: {}", e.getMessage(), e);
             throw e;
         }
     }
 
+    // Save new user
     @Override
     public UserDTO save(UserDTO user) {
-        String sql = "INSERT INTO users (full_name, email, username, password) VALUES (?, ?, ?, ?)";
+
+        String sql = "INSERT INTO users (username, password, email) VALUES (?, ?, ?)";
+
         try {
             KeyHolder keyHolder = new GeneratedKeyHolder();
 
             jdbcTemplate.update(connection -> {
-                PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
-                ps.setString(1, user.getFullName());
-                ps.setString(2, user.getEmail());
-                ps.setString(3, user.getUsername());
-                ps.setString(4, user.getPassword());
+                PreparedStatement ps =
+                        connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
+
+                ps.setString(1, user.getUsername());
+                ps.setString(2, user.getPassword());
+                ps.setString(3, user.getEmail());
+
                 return ps;
             }, keyHolder);
 
-            Long generatedId = keyHolder.getKey().longValue();
-            user.setId(generatedId);
-            logger.info("User inserted successfully with id: {}", generatedId);
+            Long id = keyHolder.getKey().longValue();
+            user.setId(id);
+
+            logger.info("User saved successfully with ID {}", id);
+
             return user;
+
         } catch (Exception e) {
-            logger.error("Database error while saving user: {}", e.getMessage(), e);
+            logger.error("Error saving user: {}", e.getMessage(), e);
             throw e;
         }
     }
 
+    // Find user by username
     @Override
-    public List<UserDTO> findAll() {
-        try {
-            return jdbcTemplate.query("SELECT * FROM users", rowMapper);
-        } catch (Exception e) {
-            logger.error("Database error while fetching all users: {}", e.getMessage(), e);
-            throw e;
-        }
-    }
+    public UserDTO findByUsername(String username) {
 
-    @Override
-    public UserDTO findById(Long id) {
         try {
-            List<UserDTO> results = jdbcTemplate.query(
-                    "SELECT * FROM users WHERE id = ?", rowMapper, id);
-
-            if (results.isEmpty()) {
-                return null;
-            }
-            return results.get(0);
-        } catch (Exception e) {
-            logger.error("Database error while fetching user with id {}: {}", id, e.getMessage(), e);
-            throw e;
-        }
-    }
-
-    @Override
-    public UserDTO update(Long id, UserDTO user) {
-        try {
-            int rowsChanged = jdbcTemplate.update(
-                    "UPDATE users SET full_name = ?, email = ?, username = ?, password = ? WHERE id = ?",
-                    user.getFullName(),
-                    user.getEmail(),
-                    user.getUsername(),
-                    user.getPassword(),
-                    id
+            List<UserDTO> users = jdbcTemplate.query(
+                    "SELECT * FROM users WHERE username = ?",
+                    rowMapper,
+                    username
             );
 
-            if (rowsChanged == 0) {
+            if (users.isEmpty()) {
                 return null;
             }
 
-            user.setId(id);
-            logger.info("User updated successfully with id: {}", id);
-            return user;
-        } catch (Exception e) {
-            logger.error("Database error while updating user with id {}: {}", id, e.getMessage(), e);
-            throw e;
-        }
-    }
+            return users.get(0);
 
-    @Override
-    public boolean delete(Long id) {
-        try {
-            int rowsDeleted = jdbcTemplate.update("DELETE FROM users WHERE id = ?", id);
-
-            if (rowsDeleted > 0) {
-                logger.info("User deleted successfully with id: {}", id);
-                return true;
-            }
-            return false;
         } catch (Exception e) {
-            logger.error("Database error while deleting user with id {}: {}", id, e.getMessage(), e);
+            logger.error("Error finding user: {}", e.getMessage(), e);
             throw e;
         }
     }

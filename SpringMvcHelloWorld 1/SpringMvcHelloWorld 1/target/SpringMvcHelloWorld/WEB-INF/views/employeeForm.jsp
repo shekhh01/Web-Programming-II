@@ -7,99 +7,42 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Employee Registration</title>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
-        <!-- Inline CSS -->
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f6f8;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-        }
-
-        .card {
-            background: #fff;
-            padding: 25px 30px;
-            border-radius: 10px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-            width: 350px;
-        }
-
-        h1, h2 {
-            text-align: center;
-            margin-bottom: 20px;
-        }
-
-        label {
-            font-weight: 600;
-            margin-top: 10px;
-            display: block;
-        }
-
-        input {
-            width: 100%;
-            padding: 8px;
-            margin-top: 4px;
-            border: 1px solid #ccc;
-            border-radius: 5px;
-            transition: 0.2s;
-        }
-
-        input:focus {
-            border-color: #1976d2;
-            outline: none;
-        }
-
-        button {
-            margin-top: 18px;
-            width: 100%;
-            padding: 10px;
-            background: #1976d2;
-            color: white;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-            font-weight: bold;
-        }
-
-        button:hover {
-            background: #1565c0;
-        }
-
         .error-message {
             color: #d32f2f;
-            font-size: 0.8em;
+            font-size: 0.85em;
+            margin-top: 2px;
+            margin-bottom: 8px;
             display: none;
         }
-
         .input-error {
             border-color: #d32f2f !important;
         }
-
         .success-banner {
             background-color: #e8f5e9;
             color: #2e7d32;
-            padding: 10px;
+            padding: 12px;
             border-radius: 6px;
-            margin-bottom: 12px;
+            margin-bottom: 16px;
             display: none;
-            text-align: center;
         }
-
         .error-banner {
             background-color: #ffebee;
             color: #d32f2f;
-            padding: 10px;
+            padding: 12px;
             border-radius: 6px;
-            margin-bottom: 12px;
+            margin-bottom: 16px;
             display: none;
-            text-align: center;
         }
     </style>
 </head>
 <body>
     <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+            <span style="font-size: 0.9rem; color: #555;">Logged in as <strong>${sessionScope.loggedInUser}</strong></span>
+            <a href="${pageContext.request.contextPath}/logout" style="font-size: 0.9rem; color: #d32f2f;">Logout</a>
+        </div>
+
         <h1>Employee Registration</h1>
 
         <div id="successBanner" class="success-banner"></div>
@@ -149,11 +92,13 @@
                 position: document.getElementById('position').value
             };
 
-            // Send JSON to the API endpoint
+            // Send JSON to the JWT-protected API endpoint.
+            // The token was generated during login and stored in the session.
             fetch('${pageContext.request.contextPath}/api/register', {
                 method: 'POST',
                 headers: {
-                    'Content-Type': 'application/json'
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ${sessionScope.jwtToken}'
                 },
                 body: JSON.stringify(data)
             })
