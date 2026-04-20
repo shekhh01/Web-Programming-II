@@ -12,15 +12,11 @@ import org.springframework.stereotype.Service;
 import com.example.dao.UserDAO;
 import com.example.dto.UserDTO;
 
-/**
- * Handles user registration and authentication.
- * Passwords are hashed with SHA-256 before storage.
- * See AUTHENTICATION_DOCUMENTATION.md for full details.
- */
 @Service
 public class UserService {
 
-    private static final Logger logger = LoggerFactory.getLogger(UserService.class);
+    private static final Logger logger =
+            LoggerFactory.getLogger(UserService.class);
 
     private final UserDAO userDAO;
 
@@ -29,48 +25,79 @@ public class UserService {
     }
 
     /**
-     * Register a new user. Returns true on success, false if username already exists.
+     * Safe registration for concurrent users
      */
-    public boolean registerUser(String username, String password, String email) {
-        if (userDAO.findByUsername(username) != null) {
-            logger.warn("Registration failed — username '{}' already exists", username);
+    public synchronized boolean registerUser(
+            String username,
+            String password,
+            String email) {
+
+        try {
+            if (userDAO.findByUsername(username) != null) {
+                logger.warn("Username '{}' already exists", username);
+                return false;
+            }
+
+            String hashedPassword = hashPassword(password);
+
+            UserDTO user =
+                    new UserDTO(username, hashedPassword, email);
+
+            userDAO.save(user);
+
+            logger.info("User '{}' registered", username);
+            return true;
+
+        } catch (Exception e) {
+
+            logger.error("Registration failed for {} : {}",
+                    username,
+                    e.getMessage());
+
             return false;
         }
-
-        String hashedPassword = hashPassword(password);
-        UserDTO user = new UserDTO(username, hashedPassword, email);
-        userDAO.save(user);
-        logger.info("User '{}' registered successfully", username);
-        return true;
     }
 
     /**
-     * Authenticate a user. Returns true if credentials are valid.
+     * Login authentication
      */
     public boolean authenticate(String username, String password) {
-        UserDTO user = userDAO.findByUsername(username);
-        if (user == null) {
-            logger.warn("Login failed — user '{}' not found", username);
+
+        try {
+            UserDTO user = userDAO.findByUsername(username);
+
+            if (user == null) {
+                return false;
+            }
+
+            String hashedPassword = hashPassword(password);
+
+            return hashedPassword.equals(user.getPassword());
+
+        } catch (Exception e) {
+
+            logger.error("Login error: {}", e.getMessage());
             return false;
         }
-
-        String hashedPassword = hashPassword(password);
-        if (hashedPassword.equals(user.getPassword())) {
-            logger.info("Login successful for user '{}'", username);
-            return true;
-        }
-
-        logger.warn("Login failed — incorrect password for user '{}'", username);
-        return false;
     }
 
+    /**
+     * SHA-256 password hashing
+     */
     private String hashPassword(String password) {
+
         try {
-            MessageDigest digest = MessageDigest.getInstance("SHA-256");
-            byte[] hash = digest.digest(password.getBytes(StandardCharsets.UTF_8));
+            MessageDigest digest =
+                    MessageDigest.getInstance("SHA-256");
+
+            byte[] hash =
+                    digest.digest(password.getBytes(StandardCharsets.UTF_8));
+
             return HexFormat.of().formatHex(hash);
+
         } catch (NoSuchAlgorithmException e) {
-            throw new RuntimeException("SHA-256 algorithm not available", e);
+
+            throw new RuntimeException(e);
         }
     }
 }
