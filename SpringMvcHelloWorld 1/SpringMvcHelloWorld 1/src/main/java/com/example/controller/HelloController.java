@@ -40,8 +40,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 public class HelloController {
 
     /**
-     * Handles GET requests to the root URL "/".
-     * Redirects the user to the /hello page.
+     * Root URL → redirect to login
      */
     @GetMapping("/")
     public String home() {
@@ -49,27 +48,24 @@ public class HelloController {
     }
 
     /**
-     * Handles GET requests to "/hello".
-     *
-     * @param name  optional query parameter (e.g., /hello?name=Abiral)
-     * @param model the Model object to pass data to the View
-     * @return the view name "hello" (resolved to /WEB-INF/views/hello.jsp)
+     * Greeting page
+     * URL: /hello
      */
     @GetMapping("/hello")
     public String hello(
             @RequestParam(value = "name", defaultValue = "World") String name,
             Model model) {
 
-        // Add the greeting directly as a String attribute to the Model
         model.addAttribute("greeting", "Hello, " + name + "!");
-
-        // Return the view name - ViewResolver will resolve this to /WEB-INF/views/hello.jsp
         return "hello";
     }
 
-    @GetMapping("/home")
-    public String index() {
-        // Return the view name - ViewResolver will resolve this to /WEB-INF/views/hello.jsp
-        return "index";
+    /**
+     * OPTIONAL test page (NO CONFLICT NOW)
+     * URL: /hello-page
+     */
+    @GetMapping("/hello-page")
+    public String helloPage() {
+        return "hello";
     }
 }

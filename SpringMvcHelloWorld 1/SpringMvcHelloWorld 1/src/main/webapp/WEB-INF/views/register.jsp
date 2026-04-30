@@ -1,128 +1,105 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
-<%@ taglib uri="http://www.springframework.org/tags/form" prefix="form"%>
-
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register</title>
 
-<title>User Registration</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
 
-<!-- Bootstrap CSS -->
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: #f5f5f5;
+        }
 
-<!-- Custom CSS -->
-<link rel="stylesheet" href="${pageContext.request.contextPath}/resources/css/style.css">
-
+        .register-box {
+            max-width: 450px;
+            margin: auto;
+            margin-top: 70px;
+            padding: 30px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0px 0px 10px rgba(0,0,0,0.1);
+        }
+    </style>
 </head>
+
 <body>
 
-<!-- Navbar -->
-<nav class="navbar navbar-expand-lg navbar-dark" style="background: linear-gradient(90deg,#163029,#1F3D36);">
-    <div class="container">
+<div class="register-box">
 
-        <a class="navbar-brand" href="${pageContext.request.contextPath}/index.jsp">
-            Elegant Interior Designs
-        </a>
+    <h3 class="text-center mb-4">Register</h3>
 
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-            <span class="navbar-toggler-icon"></span>
+    <!-- SUCCESS MESSAGE -->
+    <%
+        String msg = (String) request.getAttribute("msg");
+        if (msg != null) {
+    %>
+        <div class="alert alert-success">
+            <%= msg %>
+        </div>
+    <%
+        }
+    %>
+
+    <!-- ERROR MESSAGE -->
+    <%
+        String error = (String) request.getAttribute("error");
+        if (error != null) {
+    %>
+        <div class="alert alert-danger">
+            <%= error %>
+        </div>
+    <%
+        }
+    %>
+
+    <!-- REGISTER FORM -->
+    <form action="${pageContext.request.contextPath}/register" method="post">
+
+        <!-- NAME -->
+        <div class="mb-3">
+            <label>Full Name</label>
+            <input type="text" name="fullname" class="form-control" required>
+        </div>
+
+        <!-- EMAIL -->
+        <div class="mb-3">
+            <label>Email</label>
+            <input type="email" name="email" class="form-control" required>
+        </div>
+
+        <!-- PHONE (Added from Employee info) -->
+        <div class="mb-3">
+            <label>Phone Number</label>
+            <input type="text" name="phone" class="form-control" required>
+        </div>
+
+        <!-- POSITION (Added from Employee info) -->
+        <div class="mb-3">
+            <label>Position</label>
+            <input type="text" name="position" class="form-control" required>
+        </div>
+
+        <!-- PASSWORD -->
+        <div class="mb-3">
+            <label>Password</label>
+            <input type="password" name="password" class="form-control" required>
+        </div>
+
+        <button type="submit" class="btn btn-success w-100">
+            Register
         </button>
 
-        <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
-            <ul class="navbar-nav">
+    </form>
 
-                <li class="nav-item">
-                    <a class="nav-link" href="${pageContext.request.contextPath}/index.jsp">Home</a>
-                </li>
-
-                <li class="nav-item">
-                    <a class="nav-link active" href="#">Register</a>
-                </li>
-
-                <li class="nav-item">
-                    <a class="nav-link" href="login.jsp">Login</a>
-                </li>
-
-            </ul>
-        </div>
-
-    </div>
-</nav>
-
-<!-- Register Section -->
-<div class="container mt-5 mb-5">
-
-    <div class="row justify-content-center">
-        <div class="col-md-7">
-
-            <div class="card shadow p-4">
-
-                <h2 class="text-center mb-4">User Registration</h2>
-
-                <!-- Spring Form -->
-                <form:form action="${pageContext.request.contextPath}/user-register"
-                           modelAttribute="user"
-                           method="post">
-
-                    <div class="mb-3">
-                        <form:label path="username">Username</form:label>
-                        <form:input path="username" cssClass="form-control" required="required"/>
-                    </div>
-
-                    <div class="mb-3">
-                        <form:label path="firstName">First Name</form:label>
-                        <form:input path="firstName" cssClass="form-control" required="required"/>
-                    </div>
-
-                    <div class="mb-3">
-                        <form:label path="lastName">Last Name</form:label>
-                        <form:input path="lastName" cssClass="form-control" required="required"/>
-                    </div>
-
-                    <div class="mb-3">
-                        <form:label path="email">Email</form:label>
-                        <form:input path="email" type="email" cssClass="form-control" required="required"/>
-                    </div>
-
-                    <div class="mb-3">
-                        <form:label path="password">Password</form:label>
-                        <form:password path="password" cssClass="form-control" required="required"/>
-                    </div>
-
-                    <div class="d-grid">
-                        <button type="submit" class="btn btn-primary">
-                            Register
-                        </button>
-                    </div>
-
-                </form:form>
-
-                <!-- Back to Home -->
-                <div class="text-center mt-4">
-                    <a href="${pageContext.request.contextPath}/index.jsp" class="text-decoration-none">
-                        ← Back to Home
-                    </a>
-                </div>
-
-            </div>
-
-        </div>
-    </div>
+    <p class="mt-3 text-center">
+        Already have an account?
+        <a href="${pageContext.request.contextPath}/login">
+            Login here
+        </a>
+    </p>
 
 </div>
-
-<!-- Footer -->
-<footer class="text-center text-white py-3"
-        style="background: linear-gradient(90deg,#163029,#1F3D36);">
-
-    © 2026 Elegant Interior Designs by Heena Shekh
-
-</footer>
-
-<!-- Bootstrap JS -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
 </body>
 </html>

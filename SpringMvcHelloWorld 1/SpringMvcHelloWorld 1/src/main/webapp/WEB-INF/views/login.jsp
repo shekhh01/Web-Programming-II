@@ -1,80 +1,87 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
-
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login</title>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
     <style>
-        .success-banner {
-            background-color: #e8f5e9;
-            color: #2e7d32;
-            padding: 12px;
-            border-radius: 6px;
-            margin-bottom: 16px;
-        }
-        .error-banner {
-            background-color: #ffebee;
-            color: #d32f2f;
-            padding: 12px;
-            border-radius: 6px;
-            margin-bottom: 16px;
-        }
-        .signup-link {
-            display: block;
-            text-align: center;
-            margin-top: 20px;
-            font-size: 0.95rem;
+        body {
+            background: #f5f5f5;
         }
 
-        input[type="password"] {
-            width: 100%;
-            padding: 10px 12px;
-            margin-bottom: 20px;
-            border: 1px solid #ccc;
-            border-radius: 6px;
-            font-size: 1rem;
-            box-sizing: border-box;
-        }
-
-        input[type="password"]:focus {
-            outline: none;
-            border-color: #2e7d32;
-            box-shadow: 0 0 4px rgba(46, 125, 50, 0.3);
+        .login-box {
+            max-width: 400px;
+            margin: auto;
+            margin-top: 80px;
+            padding: 30px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0px 0px 10px rgba(0,0,0,0.1);
         }
     </style>
 </head>
+
 <body>
-    <div class="card">
-        <h1>Login</h1>
 
-        <% if (request.getParameter("registered") != null) { %>
-            <div class="success-banner">Account created successfully! Please log in.</div>
-        <% } %>
+<div class="login-box">
 
-        <% if (request.getParameter("loggedOut") != null) { %>
-            <div class="success-banner">You have been logged out.</div>
-        <% } %>
+    <h3 class="text-center mb-4">Login</h3>
 
-        <% if (request.getAttribute("error") != null) { %>
-            <div class="error-banner">${error}</div>
-        <% } %>
-
-        <form method="post" action="${pageContext.request.contextPath}/login">
-            <label for="username">Username</label>
-            <input type="text" id="username" name="username" required>
-
-            <label for="password">Password</label>
-            <input type="password" id="password" name="password" required>
-
-            <button type="submit">Log In</button>
-        </form>
-
-        <div class="signup-link">
-            Don't have an account? <a href="${pageContext.request.contextPath}/signup">Sign up</a>
+    <!-- ERROR MESSAGE -->
+    <%
+        String error = (String) request.getAttribute("error");
+        if (error != null) {
+    %>
+        <div class="alert alert-danger">
+            <%= error %>
         </div>
-    </div>
+    <%
+        }
+    %>
+
+    <!-- SUCCESS MESSAGE -->
+    <%
+        String msg = (String) request.getAttribute("msg");
+        if (msg != null) {
+    %>
+        <div class="alert alert-success">
+            <%= msg %>
+        </div>
+    <%
+        }
+    %>
+
+    <!-- LOGIN FORM -->
+    <form action="${pageContext.request.contextPath}/login" method="post">
+
+        <!-- EMAIL (FIXED from username) -->
+        <div class="mb-3">
+            <label>Email</label>
+            <input type="email" name="email" class="form-control" required>
+        </div>
+
+        <!-- PASSWORD -->
+        <div class="mb-3">
+            <label>Password</label>
+            <input type="password" name="password" class="form-control" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100">
+            Login
+        </button>
+
+    </form>
+
+    <p class="mt-3 text-center">
+        Don’t have an account?
+        <a href="${pageContext.request.contextPath}/register">
+            Register here
+        </a>
+    </p>
+
+</div>
+
 </body>
 </html>

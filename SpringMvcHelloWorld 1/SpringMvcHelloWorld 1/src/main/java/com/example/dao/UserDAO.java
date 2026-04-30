@@ -2,13 +2,11 @@ package com.example.dao;
 
 import com.example.dto.UserDTO;
 
-/**
- * Interface defining database operations for user accounts.
- * See AUTHENTICATION_DOCUMENTATION.md for full details.
- */
 public interface UserDAO {
 
-    UserDTO save(UserDTO user);
+    // Register new user
+    void register(UserDTO user);
 
-    UserDTO findByUsername(String username);
+    // Login existing user
+    UserDTO login(UserDTO user);
 }

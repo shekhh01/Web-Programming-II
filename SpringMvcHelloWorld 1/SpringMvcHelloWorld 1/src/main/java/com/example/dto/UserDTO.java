@@ -1,38 +1,109 @@
 package com.example.dto;
 
-/**
- * Data Transfer Object for user accounts.
- * Used by the DAO layer to store/retrieve user data from the database.
- * See AUTHENTICATION_DOCUMENTATION.md for full details.
- */
-public class UserDTO {
+import java.io.Serializable;
 
-    private Long id;
-    private String username;
-    private String password; // stored as SHA-256 hash
+public class UserDTO implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
+    private int id;
+    private String fullname;
     private String email;
+    private String password;
+    private String phone;
+    private String position;
 
-    public UserDTO() {}
-
-    public UserDTO(String username, String password, String email) {
-        this.username = username;
-        this.password = password;
-        this.email = email;
+    // Default Constructor
+    public UserDTO() {
     }
 
-    public UserDTO(Long id, String username, String password, String email) {
+    // Parameterized Constructor
+    public UserDTO(int id, String fullname, String email, String password, String phone, String position) {
         this.id = id;
-        this.username = username;
+        this.fullname = fullname;
+        this.email = email;
         this.password = password;
+        this.phone = phone;
+        this.position = position;
+    }
+
+    // Constructor without id
+    public UserDTO(String fullname, String email, String password, String phone, String position) {
+        this.fullname = fullname;
+        this.email = email;
+        this.password = password;
+        this.phone = phone;
+        this.position = position;
+    }
+
+    // Getter and Setter for id
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    // Getter and Setter for fullname
+    public String getFullname() {
+        return fullname;
+    }
+
+    public void setFullname(String fullname) {
+        this.fullname = fullname;
+    }
+
+    // Alias setter for name (to support form binding)
+    public void setName(String name) {
+        this.fullname = name;
+    }
+
+    // Getter and Setter for email
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
         this.email = email;
     }
 
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
-    public String getUsername() { return username; }
-    public void setUsername(String username) { this.username = username; }
-    public String getPassword() { return password; }
-    public void setPassword(String password) { this.password = password; }
-    public String getEmail() { return email; }
-    public void setEmail(String email) { this.email = email; }
+    // Getter and Setter for password
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
+    // Getter and Setter for phone
+    public String getPhone() {
+        return phone;
+    }
+
+    public void setPhone(String phone) {
+        this.phone = phone;
+    }
+
+    // Getter and Setter for position
+    public String getPosition() {
+        return position;
+    }
+
+    public void setPosition(String position) {
+        this.position = position;
+    }
+
+    // toString method
+    @Override
+    public String toString() {
+        return "UserDTO{" +
+                "id=" + id +
+                ", fullname='" + fullname + '\'' +
+                ", email='" + email + '\'' +
+                ", phone='" + phone + '\'' +
+                ", position='" + position + '\'' +
+                '}';
+    }
 }

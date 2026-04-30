@@ -1,36 +1,32 @@
 package com.example.security;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
+
+import com.example.dto.UserDTO;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
-/**
- * Intercepts requests to protected UI pages and redirects to /login
- * if the user is not logged in (no "loggedInUser" in session).
- * See AUTHENTICATION_DOCUMENTATION.md for full details.
- */
-@Component
 public class SessionAuthInterceptor implements HandlerInterceptor {
 
-    private static final Logger logger = LoggerFactory.getLogger(SessionAuthInterceptor.class);
-
     @Override
-    public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler)
-            throws Exception {
+    public boolean preHandle(HttpServletRequest request,
+                             HttpServletResponse response,
+                             Object handler) throws Exception {
 
         HttpSession session = request.getSession(false);
 
-        if (session != null && session.getAttribute("loggedInUser") != null) {
-            return true;
+        // check if user exists in session
+        UserDTO user = (session != null) ? (UserDTO) session.getAttribute("user") : null;
+        String token = (session != null) ? (String) session.getAttribute("token") : null;
+
+        if (user == null || token == null || !JwtUtil.validate(token)) {
+            // redirect to login page
+            response.sendRedirect(request.getContextPath() + "/login");
+            return false;
         }
 
-        logger.info("Unauthenticated access to {} — redirecting to login", request.getRequestURI());
-        response.sendRedirect(request.getContextPath() + "/login");
-        return false;
+        return true;
     }
 }

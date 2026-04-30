@@ -9,7 +9,7 @@
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
 
 <!-- Custom CSS -->
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
 
 </head>
 <body>
@@ -18,7 +18,9 @@
 <nav class="navbar navbar-expand-lg navbar-dark" style="background: linear-gradient(90deg,#163029,#1F3D36);">
     <div class="container">
 
-        <a class="navbar-brand" href="index.jsp">Elegant Interior Designs</a>
+        <a class="navbar-brand" href="${pageContext.request.contextPath}/index">
+            Elegant Interior Designs
+        </a>
 
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
             <span class="navbar-toggler-icon"></span>
@@ -28,40 +30,31 @@
             <ul class="navbar-nav">
 
                 <li class="nav-item">
-                    <a class="nav-link" href="#home">Home</a>
+                    <a class="nav-link" href="#footer">About</a>
                 </li>
 
                 <li class="nav-item">
-                    <a class="nav-link" href="#gallery">Gallery</a>
-                </li>
-
-                <!-- Services Dropdown -->
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
-                        Services
-                    </a>
-
-                    <ul class="dropdown-menu">
-                        <li><a class="dropdown-item" href="booking.html">Booking</a></li>
-                        <li><a class="dropdown-item" href="consultation.html">Consultation</a></li>
-                    </ul>
+                    <a class="nav-link" href="#">Service</a>
                 </li>
 
                 <li class="nav-item">
-                    <a class="nav-link" href="about.html">About</a>
+                    <a class="nav-link" href="${pageContext.request.contextPath}/booking">Booking</a>
                 </li>
 
                 <li class="nav-item">
-                    <a class="nav-link" href="contact.html">Contact</a>
+                    <a class="nav-link" href="${pageContext.request.contextPath}/consultation">Consultation</a>
                 </li>
 
                 <li class="nav-item">
-                    <a class="nav-link" href="login.jsp">Login</a>
+                    <a class="nav-link" href="${pageContext.request.contextPath}/login">Login</a>
                 </li>
 
-                <!-- Register goes to page -->
                 <li class="nav-item">
-                    <a class="nav-link" href="register.jsp">Register</a>
+                    <a class="nav-link" href="${pageContext.request.contextPath}/register">Register</a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="#footer">Contact</a>
                 </li>
 
             </ul>
@@ -92,6 +85,7 @@
 </section>
 
 <!-- Portfolio Section -->
+
 <section class="portfolio py-5">
     <div class="container">
 
@@ -148,6 +142,7 @@
 </section>
 
 <!-- Gallery Section -->
+
 <section class="gallery-section py-5" id="gallery">
     <div class="container">
 
@@ -156,7 +151,7 @@
         <div class="row g-4 justify-content-center">
 
             <div class="col-md-4">
-                <a href="living-room.html" class="gallery-card d-block">
+                <a href="${pageContext.request.contextPath}/living-room.html" class="gallery-card d-block">
                     <img src="https://i.pinimg.com/1200x/a0/02/b9/a002b9349faec6d10e48e708e095d723.jpg"
                          class="img-fluid rounded">
                     <span>Living Room</span>
@@ -164,7 +159,7 @@
             </div>
 
             <div class="col-md-4">
-                <a href="bedroom.html" class="gallery-card d-block">
+                <a href="${pageContext.request.contextPath}/bedroom.html" class="gallery-card d-block">
                     <img src="https://i.pinimg.com/736x/88/5d/5d/885d5dc1817d96738d860b9b6849d8cf.jpg"
                          class="img-fluid rounded">
                     <span>Bedroom</span>
@@ -172,7 +167,7 @@
             </div>
 
             <div class="col-md-4">
-                <a href="office.html" class="gallery-card d-block">
+                <a href="${pageContext.request.contextPath}/office.html" class="gallery-card d-block">
                     <img src="https://i.pinimg.com/736x/92/7c/77/927c779f4697ec50b9e847233958603d.jpg"
                          class="img-fluid rounded">
                     <span>Office</span>
@@ -180,7 +175,7 @@
             </div>
 
             <div class="col-md-4">
-                <a href="kitchen.html" class="gallery-card d-block">
+                <a href="${pageContext.request.contextPath}/kitchen.html" class="gallery-card d-block">
                     <img src="https://i.pinimg.com/1200x/3f/be/82/3fbe82b30daede2a754c9a5b1a2b6687.jpg"
                          class="img-fluid rounded">
                     <span>Kitchen</span>
@@ -188,7 +183,7 @@
             </div>
 
             <div class="col-md-4">
-                <a href="dining.html" class="gallery-card d-block">
+                <a href="${pageContext.request.contextPath}/dining.html" class="gallery-card d-block">
                     <img src="https://i.pinimg.com/736x/05/e7/2b/05e72bdae23c4be7ca2544f97220f659.jpg"
                          class="img-fluid rounded">
                     <span>Dining Area</span>
@@ -196,7 +191,7 @@
             </div>
 
             <div class="col-md-4">
-                <a href="lounge.html" class="gallery-card d-block">
+                <a href="${pageContext.request.contextPath}/lounge.html" class="gallery-card d-block">
                     <img src="https://i.pinimg.com/1200x/4a/0e/33/4a0e333078f6a8a0e01b355128845db4.jpg"
                          class="img-fluid rounded">
                     <span>Lounge</span>
@@ -207,8 +202,8 @@
     </div>
 </section>
 
-<!-- Footer -->
-<footer class="footer-custom">
+
+<footer class="footer-custom" id="footer">
     <div class="footer-content container">
 
         <div class="row">
@@ -216,16 +211,16 @@
             <div class="col-md-6">
                 <h5>Quick Links</h5>
                 <ul class="list-unstyled">
-                    <li><a href="about.html">About Us</a></li>
-                    <li><a href="contact.html">Contact</a></li>
+                    <li><a href="${pageContext.request.contextPath}/about.html">About Us</a></li>
+                    <li><a href="${pageContext.request.contextPath}/contact.html">Contact</a></li>
                 </ul>
             </div>
 
             <div class="col-md-6">
                 <h5>Customer Services</h5>
                 <ul class="list-unstyled">
-                    <li><a href="booking.html">Booking</a></li>
-                    <li><a href="consultation.html">Consultation</a></li>
+                    <li><a href="${pageContext.request.contextPath}/booking">Booking</a></li>
+                    <li><a href="${pageContext.request.contextPath}/consultation">Consultation</a></li>
                 </ul>
             </div>
 
